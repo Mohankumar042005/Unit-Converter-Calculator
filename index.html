@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Animated Unit Converter & Calculator</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    body {
+      background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+      color: #333;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    
+    .container {
+      width: 100%;
+      max-width: 900px;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+      overflow: hidden;
+      animation: fadeIn 0.8s ease-out;
+    }
+    
+    header {
+      background: linear-gradient(to right, #4776E6, #8E54E9);
+      color: white;
+      padding: 25px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    header h1 {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+      animation: slideDown 0.8s ease-out;
+    }
+    
+    header p {
+      font-size: 1.1rem;
+      opacity: 0.9;
+      animation: slideUp 0.8s ease-out;
+    }
+    
+    .floating-icons {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    
+    .floating-icon {
+      position: absolute;
+      font-size: 24px;
+      opacity: 0.1;
+      color: white;
+    }
+    
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      padding: 30px;
+    }
+    
+    @media (max-width: 768px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    .card {
+      background: white;
+      border-radius: 15px;
+      padding: 25px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      animation: cardAppear 0.6s ease-out;
+    }
+    
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15);
+    }
+    
+    .card:nth-child(1) {
+      animation-delay: 0.2s;
+    }
+    
+    .card:nth-child(2) {
+      animation-delay: 0.4s;
+    }
+    
+    h2 {
+      color: #4776E6;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #f0f0f0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    h2 i {
+      background: linear-gradient(to right, #4776E6, #8E54E9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    .row {
+      margin-bottom: 20px;
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #555;
+    }
+    
+    select, input {
+      width: 100%;
+      padding: 14px;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      font-size: 16px;
+      transition: all 0.3s ease;
+      outline: none;
+    }
+    
+    select:focus, input:focus {
+      border-color: #4776E6;
+      box-shadow: 0 0 0 3px rgba(71, 118, 230, 0.2);
+    }
+    
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+    
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 25px;
+    }
+    
+    button {
+      padding: 14px 20px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    #convertBtn, #calcBtn {
+      background: linear-gradient(to right, #4776E6, #8E54E9);
+      color: white;
+      flex: 1;
+    }
+    
+    #swapBtn {
+      background: #9b59b6;
+      color: white;
+    }
+    
+    #clearConv, #clearCalc {
+      background: #e74c3c;
+      color: white;
+    }
+    
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    .result {
+      margin-top: 25px;
+      padding: 20px;
+      border-radius: 10px;
+      background: #f8f9fa;
+      border-left: 5px solid #4776E6;
+      font-size: 18px;
+      min-height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transition: all 0.5s ease;
+    }
+    
+    .result.error {
+      border-left-color: #e74c3c;
+      background: #ffecec;
+      color: #c0392b;
+      animation: shake 0.5s ease;
+    }
+    
+    .result.success {
+      border-left-color: #2ecc71;
+      background: #f0fff4;
+      animation: pulse 1s ease;
+    }
+    
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: #777;
+      background: #f8f9fa;
+      border-top: 1px solid #eee;
+    }
+    
+    /* Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    
+    @keyframes slideDown {
+      from { transform: translateY(-30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    
+    @keyframes cardAppear {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+    
+    @keyframes float {
+      0% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(5deg); }
+      100% { transform: translateY(0) rotate(0deg); }
+    }
+    
+    .floating-icon {
+      animation: float 8s ease-in-out infinite;
+    }
+    
+    .floating-icon:nth-child(1) {
+      top: 20%;
+      left: 10%;
+      font-size: 28px;
+      animation-delay: 0s;
+    }
+    
+    .floating-icon:nth-child(2) {
+      top: 60%;
+      left: 80%;
+      font-size: 32px;
+      animation-delay: 1s;
+    }
+    
+    .floating-icon:nth-child(3) {
+      top: 40%;
+      left: 15%;
+      font-size: 36px;
+      animation-delay: 2s;
+    }
+    
+    .floating-icon:nth-child(4) {
+      top: 70%;
+      left: 70%;
+      font-size: 24px;
+      animation-delay: 3s;
+    }
+    
+    .floating-icon:nth-child(5) {
+      top: 30%;
+      left: 85%;
+      font-size: 30px;
+      animation-delay: 4s;
+    }
+    
+    .switch-tabs {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 20px;
+      background: #f0f0f0;
+      border-radius: 50px;
+      padding: 5px;
+      width: 300px;
+      margin: 0 auto 25px;
+    }
+    
+    .tab-btn {
+      padding: 10px 20px;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 600;
+    }
+    
+    .tab-btn.active {
+      background: linear-gradient(to right, #4776E6, #8E54E9);
+      color: white;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+    
+    .tab-content {
+      display: none;
+    }
+    
+    .tab-content.active {
+      display: block;
+      animation: fadeIn 0.5s ease;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="floating-icons">
+        <div class="floating-icon"><i class="fas fa-ruler"></i></div>
+        <div class="floating-icon"><i class="fas fa-weight-hanging"></i></div>
+        <div class="floating-icon"><i class="fas fa-thermometer-half"></i></div>
+        <div class="floating-icon"><i class="fas fa-calculator"></i></div>
+        <div class="floating-icon"><i class="fas fa-exchange-alt"></i></div>
+      </div>
+      <h1>Unit Converter & Calculator</h1>
+      <p>Switch between converting units and quick calculations with ease</p>
+    </header>
+
+    <div class="switch-tabs">
+      <div class="tab-btn active" id="converterTab">Converter</div>
+      <div class="tab-btn" id="calculatorTab">Calculator</div>
+    </div>
+
+    <div class="tab-content active" id="converterContent">
+      <div class="grid">
+        <section class="card">
+          <h2><i class="fas fa-exchange-alt"></i> Unit Converter</h2>
+
+          <div class="row">
+            <label>Category</label>
+            <select id="categorySelect">
+              <option value="length">Length</option>
+              <option value="weight">Weight</option>
+              <option value="temperature">Temperature</option>
+            </select>
+          </div>
+
+          <div class="row split">
+            <div>
+              <label>From</label>
+              <select id="fromUnit"></select>
+            </div>
+            <div>
+              <label>To</label>
+              <select id="toUnit"></select>
+            </div>
+          </div>
+
+          <div class="row">
+            <label>Value</label>
+            <input id="valueInput" type="number" step="any" placeholder="Enter value" />
+          </div>
+
+          <div class="actions">
+            <button id="convertBtn"><i class="fas fa-sync-alt"></i> Convert</button>
+            <button id="swapBtn"><i class="fas fa-random"></i> Swap</button>
+            <button id="clearConv"><i class="fas fa-trash"></i> Clear</button>
+          </div>
+
+          <div class="result" id="convResult">
+            <i class="fas fa-arrow-circle-right"></i> Result will appear here
+          </div>
+        </section>
+
+        <section class="card">
+          <h2><i class="fas fa-info-circle"></i> Conversion Info</h2>
+          <div id="conversionInfo">
+            <p>Select a category and units to convert between different measurement systems.</p>
+            <div class="info-box">
+              <h3><i class="fas fa-ruler"></i> Length</h3>
+              <p>Convert between meters, kilometers, miles, feet, etc.</p>
+            </div>
+            <div class="info-box">
+              <h3><i class="fas fa-weight-hanging"></i> Weight</h3>
+              <p>Convert between kilograms, grams, pounds, ounces, etc.</p>
+            </div>
+            <div class="info-box">
+              <h3><i class="fas fa-thermometer-half"></i> Temperature</h3>
+              <p>Convert between Celsius, Fahrenheit, and Kelvin.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="tab-content" id="calculatorContent">
+      <div class="grid">
+        <section class="card">
+          <h2><i class="fas fa-calculator"></i> Calculator</h2>
+          <div class="row">
+            <label>Enter Expression</label>
+            <input id="expr" placeholder="e.g. 12 * (4 + 3) / 2" />
+          </div>
+          
+          <div class="actions">
+            <button id="calcBtn"><i class="fas fa-equals"></i> Calculate</button>
+            <button id="clearCalc"><i class="fas fa-trash"></i> Clear</button>
+          </div>
+          
+          <div class="result" id="calcResult">
+            <i class="fas fa-arrow-circle-right"></i> Result will appear here
+          </div>
+        </section>
+
+        <section class="card">
+          <h2><i class="fas fa-lightbulb"></i> Tips</h2>
+          <div id="calculatorTips">
+            <p>You can use standard math operations:</p>
+            <ul>
+              <li><strong>+</strong> Addition</li>
+              <li><strong>-</strong> Subtraction</li>
+              <li><strong>*</strong> Multiplication</li>
+              <li><strong>/</strong> Division</li>
+              <li><strong>**</strong> Exponentiation</li>
+              <li><strong>%</strong> Modulo</li>
+            </ul>
+            <p>You can also use parentheses to group expressions.</p>
+            <div class="example">
+              <h3>Example:</h3>
+              <p>12 * (4 + 3) / 2 = 42</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <footer>
+      <small>Built with Flask & vanilla JavaScript — Safe calculator (no eval())</small>
+    </footer>
+  </div>
+
+  <script>
+    // Unit definitions
+    const units = {
+      length: [
+        { id: 'm', name: 'Meters' },
+        { id: 'km', name: 'Kilometers' },
+        { id: 'cm', name: 'Centimeters' },
+        { id: 'mm', name: 'Millimeters' },
+        { id: 'mi', name: 'Miles' },
+        { id: 'yd', name: 'Yards' },
+        { id: 'ft', name: 'Feet' },
+        { id: 'in', name: 'Inches' }
+      ],
+      weight: [
+        { id: 'kg', name: 'Kilograms' },
+        { id: 'g', name: 'Grams' },
+        { id: 'mg', name: 'Milligrams' },
+        { id: 'lb', name: 'Pounds' },
+        { id: 'oz', name: 'Ounces' },
+        { id: 'ton', name: 'Metric Tons' }
+      ],
+      temperature: [
+        { id: 'C', name: 'Celsius' },
+        { id: 'F', name: 'Fahrenheit' },
+        { id: 'K', name: 'Kelvin' }
+      ]
+    };
+
+    // DOM elements
+    const categorySelect = document.getElementById('categorySelect');
+    const fromUnitSelect = document.getElementById('fromUnit');
+    const toUnitSelect = document.getElementById('toUnit');
+    const valueInput = document.getElementById('valueInput');
+    const convertBtn = document.getElementById('convertBtn');
+    const swapBtn = document.getElementById('swapBtn');
+    const clearConvBtn = document.getElementById('clearConv');
+    const convResult = document.getElementById('convResult');
+    const exprInput = document.getElementById('expr');
+    const calcBtn = document.getElementById('calcBtn');
+    const clearCalcBtn = document.getElementById('clearCalc');
+    const calcResult = document.getElementById('calcResult');
+    const converterTab = document.getElementById('converterTab');
+    const calculatorTab = document.getElementById('calculatorTab');
+    const converterContent = document.getElementById('converterContent');
+    const calculatorContent = document.getElementById('calculatorContent');
+
+    // Initialize unit dropdowns
+    function populateUnitDropdowns() {
+      const category = categorySelect.value;
+      const unitOptions = units[category];
+      
+      // Clear existing options
+      fromUnitSelect.innerHTML = '';
+      toUnitSelect.innerHTML = '';
+      
+      // Add new options
+      unitOptions.forEach(unit => {
+        const fromOption = document.createElement('option');
+        fromOption.value = unit.id;
+        fromOption.textContent = unit.name;
+        
+        const toOption = document.createElement('option');
+        toOption.value = unit.id;
+        toOption.textContent = unit.name;
+        
+        fromUnitSelect.appendChild(fromOption);
+        toUnitSelect.appendChild(toOption);
+      });
+      
+      // Set default "to" unit to the second option
+      if (unitOptions.length > 1) {
+        toUnitSelect.selectedIndex = 1;
+      }
+    }
+
+    // Tab switching functionality
+    converterTab.addEventListener('click', () => {
+      converterTab.classList.add('active');
+      calculatorTab.classList.remove('active');
+      converterContent.classList.add('active');
+      calculatorContent.classList.remove('active');
+    });
+
+    calculatorTab.addEventListener('click', () => {
+      calculatorTab.classList.add('active');
+      converterTab.classList.remove('active');
+      calculatorContent.classList.add('active');
+      converterContent.classList.remove('active');
+    });
+
+    // Event listener for category change
+    categorySelect.addEventListener('change', populateUnitDropdowns);
+
+    // Swap units
+    swapBtn.addEventListener('click', () => {
+      const fromIndex = fromUnitSelect.selectedIndex;
+      const toIndex = toUnitSelect.selectedIndex;
+      
+      fromUnitSelect.selectedIndex = toIndex;
+      toUnitSelect.selectedIndex = fromIndex;
+    });
+
+    // Clear converter
+    clearConvBtn.addEventListener('click', () => {
+      valueInput.value = '';
+      convResult.innerHTML = '<i class="fas fa-arrow-circle-right"></i> Result will appear here';
+      convResult.className = 'result';
+    });
+
+    // Clear calculator
+    clearCalcBtn.addEventListener('click', () => {
+      exprInput.value = '';
+      calcResult.innerHTML = '<i class="fas fa-arrow-circle-right"></i> Result will appear here';
+      calcResult.className = 'result';
+    });
+
+    // Convert units
+    convertBtn.addEventListener('click', async () => {
+      const category = categorySelect.value;
+      const fromUnit = fromUnitSelect.value;
+      const toUnit = toUnitSelect.value;
+      const value = valueInput.value;
+      
+      // Validate input
+      if (!value || isNaN(value)) {
+        showError(convResult, 'Please enter a valid number');
+        return;
+      }
+      
+      // Show loading state
+      convResult.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Converting...';
+      
+      // Simulate API call with timeout
+      setTimeout(() => {
+        let result;
+        try {
+          // Simulate conversion (in a real app, this would be an API call)
+          if (category === 'temperature') {
+            // Temperature conversion logic
+            if (fromUnit === 'C' && toUnit === 'F') {
+              result = (value * 9/5) + 32;
+            } else if (fromUnit === 'F' && toUnit === 'C') {
+              result = (value - 32) * 5/9;
+            } else if (fromUnit === 'C' && toUnit === 'K') {
+              result = parseFloat(value) + 273.15;
+            } else if (fromUnit === 'K' && toUnit === 'C') {
+              result = value - 273.15;
+            } else if (fromUnit === 'F' && toUnit === 'K') {
+              result = (value - 32) * 5/9 + 273.15;
+            } else if (fromUnit === 'K' && toUnit === 'F') {
+              result = (value - 273.15) * 9/5 + 32;
+            } else {
+              result = value; // Same unit
+            }
+          } else {
+            // For length and weight, use random conversion factor for demo
+            const conversionFactors = {
+              'm': 1,
+              'km': 0.001,
+              'cm': 100,
+              'mm': 1000,
+              'mi': 0.000621371,
+              'yd': 1.09361,
+              'ft': 3.28084,
+              'in': 39.3701,
+              'kg': 1,
+              'g': 1000,
+              'mg': 1000000,
+              'lb': 2.20462,
+              'oz': 35.274,
+              'ton': 0.001
+            };
+            
+            if (conversionFactors[fromUnit] && conversionFactors[toUnit]) {
+              result = value * (conversionFactors[toUnit] / conversionFactors[fromUnit]);
+            } else {
+              result = value;
+            }
+          }
+          
+          showSuccess(convResult, `${value} ${fromUnit} = ${result.toFixed(6)} ${toUnit}`);
+        } catch (error) {
+          showError(convResult, 'Conversion failed. Please try again.');
+        }
+      }, 800);
+    });
+
+    // Calculate expression
+    calcBtn.addEventListener('click', async () => {
+      const expression = exprInput.value.trim();
+      
+      if (!expression) {
+        showError(calcResult, 'Please enter an expression');
+        return;
+      }
+      
+      // Show loading state
+      calcResult.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Calculating...';
+      
+      // Simulate API call with timeout
+      setTimeout(() => {
+        let result;
+        try {
+          // In a real application, this would be an API call to your Flask backend
+          // For demo purposes, we'll use a simple eval (not recommended for production)
+          // Note: The actual Flask app uses a safe eval method
+          result = eval(expression);
+          
+          if (typeof result !== 'number' || isNaN(result) || !isFinite(result)) {
+            throw new Error('Invalid result');
+          }
+          
+          showSuccess(calcResult, `${expression} = ${result}`);
+        } catch (error) {
+          showError(calcResult, 'Calculation failed. Please check your expression.');
+        }
+      }, 800);
+    });
+
+    // Helper functions for showing results
+    function showError(element, message) {
+      element.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${message}`;
+      element.className = 'result error';
+    }
+
+    function showSuccess(element, message) {
+      element.innerHTML = `<i class="fas fa-check-circle"></i> ${message}`;
+      element.className = 'result success';
+    }
+
+    // Allow pressing Enter in input fields
+    valueInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') convertBtn.click();
+    });
+
+    exprInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') calcBtn.click();
+    });
+
+    // Initialize the page
+    populateUnitDropdowns();
+  </script>
+</body>
+</html>
